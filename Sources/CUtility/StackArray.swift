@@ -4,11 +4,11 @@ public struct StackArray<Value, Element> {
   @export(implementation)
   @inline(always)
   public init(value: consuming Value, _ type: Element.Type = Element.self) {
-    assert(MemoryLayout<Value>.stride > 0)
-    assert(MemoryLayout<Element>.stride > 0)
-    assert(MemoryLayout<Value>.stride % MemoryLayout<Element>.stride == 0)
+    precondition(MemoryLayout<Value>.stride > 0)
+    precondition(MemoryLayout<Element>.stride > 0)
+    precondition(MemoryLayout<Value>.stride % MemoryLayout<Element>.stride == 0)
     self.value = value
-    assert(!isEmpty, "Meaningless empty array")
+    precondition(!isEmpty, "Meaningless empty array")
   }
 }
 
