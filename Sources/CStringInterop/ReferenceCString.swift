@@ -1,11 +1,12 @@
 /// read-only referenced c-string
-public struct ReferenceCString: Copyable, BitwiseCopyable, ~Escapable {
+@safe
+public struct ReferenceCString: Copyable, BitwiseCopyable, ~Escapable, @unchecked Sendable {
 
   @_lifetime(borrow cString)
   @export(implementation)
   @inline(always)
   public init(cString: UnsafePointer<CChar>) {
-    self.cString = cString
+    unsafe self.cString = unsafe cString
   }
 
   @usableFromInline
@@ -15,14 +16,14 @@ public struct ReferenceCString: Copyable, BitwiseCopyable, ~Escapable {
   @export(implementation)
   @inline(always)
   public var string: String {
-    String(cString: cString)
+    unsafe String(cString: cString)
   }
 
   /// strlen, O(n)
   @export(implementation)
   @inline(always)
   public var length: Int {
-    UTF8._nullCodeUnitOffset(in: cString)
+    unsafe UTF8._nullCodeUnitOffset(in: cString)
   }
 
 }
@@ -31,6 +32,6 @@ extension ReferenceCString: CStringConvertible {
   @export(implementation)
   @inline(always)
   public func withUnsafeCString<R, E>(_ body: (UnsafePointer<CChar>) throws(E) -> R) throws(E) -> R where E : Error, R : ~Copyable {
-    try body(cString)
+    try unsafe body(cString)
   }
 }

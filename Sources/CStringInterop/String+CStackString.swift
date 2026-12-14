@@ -4,13 +4,13 @@ extension String {
   @inline(always)
   public init<T>(cStackString: __shared T, isNullTerminated: Bool = true) {
     precondition(MemoryLayout<T>.size > 0)
-    self = _withUnprotectedUnsafeBytes(of: cStackString) { buffer in
+    self = unsafe _withUnprotectedUnsafeBytes(of: cStackString) { buffer in
       if isNullTerminated {
-        let cString = buffer.bindMemory(to: CChar.self).baseAddress.unsafelyUnwrapped
-        assert(UTF8._nullCodeUnitOffset(in: cString) < buffer.count, "The C stack string is not null-terminated!")
-        return String(cString: cString)
+        let cString = unsafe buffer.bindMemory(to: CChar.self).baseAddress.unsafelyUnwrapped
+        unsafe assert(UTF8._nullCodeUnitOffset(in: cString) < buffer.count, "The C stack string is not null-terminated!")
+        return unsafe String(cString: cString)
       } else {
-        return String(decoding: buffer, as: UTF8.self)
+        return unsafe String(decoding: buffer, as: UTF8.self)
       }
     }
   }

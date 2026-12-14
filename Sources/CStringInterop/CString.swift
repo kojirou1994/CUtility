@@ -3,6 +3,6 @@ public typealias CString = CStringConvertible & ~Copyable & ~Escapable
 extension DefaultStringInterpolation {
   @inlinable
   public mutating func appendInterpolation(cString: borrowing some CString) {
-    appendInterpolation(cString.withUnsafeCString(String.init(cString: )))
+    unsafe appendInterpolation(cString.withUnsafeCString(String.init(cString: )))
   }
 }

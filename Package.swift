@@ -29,6 +29,7 @@ let package = Package(
       name: "CStringInterop",
       dependencies: ["SwiftFix"],
       swiftSettings: [
+        .strictMemorySafety(),
         .enableExperimentalFeature("Lifetimes"),
       ],
     ),

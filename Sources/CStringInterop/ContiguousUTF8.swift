@@ -1,5 +1,6 @@
 public protocol ContiguousUTF8Bytes: ~Copyable, ~Escapable {
   /// Invokes the given closure with a buffer containing the UTF-8 code unit sequence (excluding the null terminator).
+  @safe
   func withContiguousUTF8Bytes<R: ~Copyable, E: Error>(_ body: (UnsafeRawBufferPointer) throws(E) -> R) throws(E) -> R
 }
 
@@ -13,7 +14,7 @@ extension StaticString: ContiguousUTF8Bytes {
     var result: Result<R, E>!
     withUTF8Buffer { buf in
       result = .init { () throws(E) -> R in
-        try body(.init(buf))
+        try unsafe body(.init(buf))
       }
     }
     return try result.get()
@@ -24,7 +25,7 @@ extension String: ContiguousUTF8Bytes {
   @export(implementation)
   @inline(always)
   public func withContiguousUTF8Bytes<R, E>(_ body: (UnsafeRawBufferPointer) throws(E) -> R) throws(E) -> R where E : Error, R : ~Copyable {
-    try utf8.withContiguousUTF8Bytes(body)
+    try unsafe utf8.withContiguousUTF8Bytes(body)
   }
 }
 
@@ -32,7 +33,7 @@ extension Substring: ContiguousUTF8Bytes {
   @export(implementation)
   @inline(always)
   public func withContiguousUTF8Bytes<R, E>(_ body: (UnsafeRawBufferPointer) throws(E) -> R) throws(E) -> R where E : Error, R : ~Copyable {
-    try utf8.withContiguousUTF8Bytes(body)
+    try unsafe utf8.withContiguousUTF8Bytes(body)
   }
 }
 
@@ -44,7 +45,7 @@ extension ContiguousUTF8Bytes where Self: Sequence<UInt8> {
 
     let v: ()? = withContiguousStorageIfAvailable { buf in
       result = .init { () throws(E) -> R in
-        try body(.init(buf))
+        try unsafe body(.init(buf))
       }
     }
     if v == nil {
@@ -52,7 +53,7 @@ extension ContiguousUTF8Bytes where Self: Sequence<UInt8> {
       assertionFailure("please provide storage, will copy all bytes in release mode!")
       ContiguousArray(self).withUnsafeBytes { buf in
         result = .init { () throws(E) -> R in
-          try body(buf)
+          try unsafe body(buf)
         }
       }
     }
@@ -66,7 +67,7 @@ extension ContiguousUTF8Bytes where Self: CString {
   @inline(always)
   public func withContiguousUTF8Bytes<R, E>(_ body: (UnsafeRawBufferPointer) throws(E) -> R) throws(E) -> R where E : Error, R : ~Copyable {
     try withUnsafeCString { cString throws(E) in
-      try body(.init(start: cString, count: UTF8._nullCodeUnitOffset(in: cString)))
+      try unsafe body(.init(start: cString, count: UTF8._nullCodeUnitOffset(in: cString)))
     }
   }
 }
@@ -88,7 +89,7 @@ extension EmptyCollection: ContiguousUTF8Bytes where Element == UInt8 {
   @export(implementation)
   @inline(always)
   public func withContiguousUTF8Bytes<R, E>(_ body: (UnsafeRawBufferPointer) throws(E) -> R) throws(E) -> R where E : Error, R : ~Copyable {
-    try body(.init(start: nil, count: 0))
+    try unsafe body(.init(start: nil, count: 0))
   }
 }
 
