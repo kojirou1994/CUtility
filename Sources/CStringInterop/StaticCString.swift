@@ -28,14 +28,6 @@ extension StaticCString: CVarArg {
 }
 #endif
 
-extension StaticCString: Hashable {
-  @export(implementation)
-  @inline(always)
-  public func hash(into hasher: inout Hasher) {
-    unsafe hasher.combine(bytes: UnsafeRawBufferPointer(start: cString, count: UTF8._nullCodeUnitOffset(in: cString)))
-  }
-}
-
 extension StaticCString: CStringConvertible {
   @export(implementation)
   @inline(always)
