@@ -1,3 +1,4 @@
+@available(*, deprecated, message: "Use InlineArray")
 public struct StackArray<Value, Element> {
   public var value: Value
 
@@ -12,6 +13,7 @@ public struct StackArray<Value, Element> {
   }
 }
 
+@available(*, deprecated)
 extension StackArray: Collection, RandomAccessCollection {
 
   @export(implementation)
@@ -48,4 +50,5 @@ extension StackArray: Collection, RandomAccessCollection {
   public func index(before i: Int) -> Int { i - 1 }
 }
 
+@available(*, deprecated)
 public typealias CStackArray4<Element> = StackArray<(Element, Element, Element, Element), Element>
