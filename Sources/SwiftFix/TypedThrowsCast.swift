@@ -1,14 +1,3 @@
-// any Error is disabled when Embedded
-#if $Embedded
-
-@export(implementation)
-@inline(always)
-public func toTypedThrows<Result: ~Copyable, E: Error>(_ error: E.Type, _ body: () throws(E) -> Result) throws(E) -> Result {
-  try body()
-}
-
-#else
-
 @export(implementation)
 @inline(always)
 public func toTypedThrows<Result: ~Copyable, E: Error>(_ error: E.Type, _ body: () throws(any Error) -> Result) throws(E) -> Result {
@@ -20,8 +9,6 @@ public func toTypedThrows<Result: ~Copyable, E: Error>(_ error: E.Type, _ body: 
     fatalError()
   }
 }
-
-#endif
 
 extension String {
   @available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *)
