@@ -6,7 +6,7 @@ extension String: SyscallValue {
   public init<E: Error>(bytesCapacity capacity: Int, initializingBufferWith initializer: (UnsafeMutableRawBufferPointer) throws(E) -> Int) throws(E) {
 
     func stackCopy() throws(E) -> String {
-      try withUnsafeTemporaryAllocationTyped(of: UInt8.self, capacity: capacity) { buffer throws(E) in
+      try withUnsafeTemporaryAllocation(of: UInt8.self, capacity: capacity) { buffer throws(E) in
         var realCount = try initializer(.init(buffer))
         if realCount > 0, buffer[realCount-1] == 0 {
           // remove trailing \0

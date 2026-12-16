@@ -23,32 +23,6 @@ public func toTypedThrows<Result: ~Copyable, E: Error>(_ error: E.Type, _ body: 
 
 #endif
 
-@export(implementation) @_transparent
-public func withUnsafeTemporaryAllocationTyped<R: ~Copyable, E: Error>(byteCount: Int, alignment: Int, _ body: (UnsafeMutableRawBufferPointer) throws(E) -> R) throws(E) -> R {
-  let result: Result<R, E> = withUnsafeTemporaryAllocation(byteCount: byteCount, alignment: alignment) { buffer in
-    do throws(E) {
-      return .success(try body(buffer))
-    } catch {
-      return .failure(error)
-    }
-  }
-
-  return try result.get()
-}
-
-@export(implementation) @_transparent
-public func withUnsafeTemporaryAllocationTyped<T: ~Copyable, R: ~Copyable, E: Error>(of type: T.Type, capacity: Int, _ body: (UnsafeMutableBufferPointer<T>) throws(E) -> R) throws(E) -> R {
-  let result: Result<R, E> = withUnsafeTemporaryAllocation(of: type, capacity: capacity) { buffer in
-    do throws(E) {
-      return .success(try body(buffer))
-    } catch {
-      return .failure(error)
-    }
-  }
-
-  return try result.get()
-}
-
 extension String {
   @available(macOS 11.0, iOS 14.0, watchOS 7.0, tvOS 14.0, *)
   @export(implementation) @inline(always)

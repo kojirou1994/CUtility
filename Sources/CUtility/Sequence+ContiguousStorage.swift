@@ -9,7 +9,7 @@ extension Sequence where Element: BitwiseCopyable {
   public func withContiguousStorageSegments<E: Error>(capacity: Int, _ body: (_ buffer: UnsafeBufferPointer<Element>) throws(E) -> Void) throws(E) {
     precondition(capacity > 0)
 
-    try withUnsafeTemporaryAllocationTyped(of: Element.self, capacity: capacity) { stackBuffer throws(E) in
+    try withUnsafeTemporaryAllocation(of: Element.self, capacity: capacity) { stackBuffer throws(E) in
       var iterator = self.makeIterator()
       var currentOffset = 0
 
