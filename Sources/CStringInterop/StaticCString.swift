@@ -35,3 +35,24 @@ extension StaticCString: CStringConvertible {
     try unsafe body(cString)
   }
 }
+
+extension StaticCString {
+  @export(implementation)
+  @inline(always)
+  @unsafe
+  public static func toNative(_ cString: Self) -> StaticString {
+    let length = unsafe UTF8._nullCodeUnitOffset(in: cString.cString)
+    let buffer = unsafe UnsafeRawBufferPointer(start: cString.cString, count: length)
+    let isASCII = unsafe buffer.allSatisfy { Unicode.ASCII.isASCII($0) }
+    unsafe assert(String(decoding: buffer, as: UTF8.self).utf8.elementsEqual(buffer), "cString contains ill-formed UTF-8 code unit sequences")
+    let fakeV = unsafe (cString.cString, length, isASCII ? (0x2 as UInt8) : (0x0 as UInt8))
+    return unsafe unsafeBitCast(fakeV, to: StaticString.self)
+  }
+
+  @export(implementation)
+  @inline(always)
+  @unsafe
+  public var native: StaticString {
+    unsafe Self.toNative(self)
+  }
+}
