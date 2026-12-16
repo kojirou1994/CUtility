@@ -3,7 +3,7 @@
   @export(implementation)
   @inline(always)
   public init(cString: UnsafePointer<CChar>) {
-    unsafe self.cString = unsafe cString
+    unsafe self.cString = cString
   }
   
   /// don't release the string

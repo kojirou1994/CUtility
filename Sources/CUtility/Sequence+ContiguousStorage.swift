@@ -14,15 +14,15 @@ extension Sequence where Element: BitwiseCopyable {
       var currentOffset = 0
 
       while let value = iterator.next() {
-        stackBuffer[currentOffset] = value
+        unsafe stackBuffer[currentOffset] = value
         currentOffset += 1
         if currentOffset == capacity {
-          try body(.init(stackBuffer))
+          unsafe try body(.init(stackBuffer))
           currentOffset = 0
         }
       }
       if currentOffset > 0 {
-        try body(.init(rebasing: stackBuffer.prefix(currentOffset)))
+        unsafe try body(.init(rebasing: stackBuffer.prefix(currentOffset)))
       }
     }
   }

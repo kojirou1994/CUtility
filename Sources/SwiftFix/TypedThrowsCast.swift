@@ -18,7 +18,7 @@ extension String {
 
     let str = String(unsafeUninitializedCapacity: capacity, initializingUTF8With: { buffer in
       do throws(E) {
-        return try initializer(buffer)
+        return try unsafe initializer(buffer)
       } catch {
         errorOut = error
         return 0
@@ -37,9 +37,9 @@ extension ContiguousArray {
   public static func create<E: Error>(unsafeUninitializedCapacity: Int, initializingWith initializer: (_ buffer: inout UnsafeMutableBufferPointer<Element>, _ initializedCount: inout Int) throws(E) -> Void) throws(E) -> Self {
     var errorOut: E?
 
-    let result = Self(unsafeUninitializedCapacity: unsafeUninitializedCapacity) { buffer, initializedCount in
+    let result = unsafe Self(unsafeUninitializedCapacity: unsafeUninitializedCapacity) { buffer, initializedCount in
       do throws(E) {
-        try initializer(&buffer, &initializedCount)
+        try unsafe initializer(&buffer, &initializedCount)
       } catch {
         errorOut = error
         initializedCount = 0
@@ -55,11 +55,12 @@ extension ContiguousArray {
 
 extension Sequence {
   @export(implementation) @inline(always)
+  @safe
   public func withContiguousStorageIfAvailableTyped<R: ~Copyable, E: Error>(_ body: (_ buffer: UnsafeBufferPointer<Element>) throws(E) -> R) throws(E) -> R? {
     var result: Result<R, E>?
     withContiguousStorageIfAvailable { buffer in
       result = .init { () throws(E) in
-        try body(buffer)
+        try unsafe body(buffer)
       }
     }
     return try result?.get()

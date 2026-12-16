@@ -35,8 +35,8 @@ extension StackArray: Collection, RandomAccessCollection {
     @inline(always)
     get {
       precondition(i >= 0 && i < count, "Index out of range")
-      return _withUnprotectedUnsafeBytes(of: value) { buffer in
-        buffer.baseAddress!.assumingMemoryBound(to: Element.self)[i]
+      return unsafe _withUnprotectedUnsafeBytes(of: value) { buffer in
+        unsafe buffer.baseAddress!.assumingMemoryBound(to: Element.self)[i]
       }
     }
   }

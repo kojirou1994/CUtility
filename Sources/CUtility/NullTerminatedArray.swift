@@ -1,27 +1,28 @@
-public struct NullTerminatedArray<T>: Sequence, IteratorProtocol {
+@unsafe public struct NullTerminatedArray<T>: @unsafe Sequence, @unsafe IteratorProtocol {
 
   @usableFromInline
   internal var current: UnsafePointer<T?>
 
   @export(implementation) @inline(always)
   public init(_ pointer: UnsafePointer<T?>) {
-    current = pointer
+    unsafe current = pointer
   }
 
   @export(implementation) @inline(always)
   public mutating func next() -> UnsafePointer<T>? {
-    if _slowPath(current.pointee == nil) {
+    if _slowPath(unsafe current.pointee == nil) {
       return nil
     }
     defer {
-      current = current.successor()
+      unsafe current = current.successor()
     }
-    return UnsafeRawPointer(current).assumingMemoryBound(to: T.self)
+    return unsafe UnsafeRawPointer(current).assumingMemoryBound(to: T.self)
   }
 
 }
 
-public struct NullKeyPathTerminatedArray<T, R>: Sequence, IteratorProtocol {
+@unsafe
+public struct NullKeyPathTerminatedArray<T, R>: @unsafe Sequence, @unsafe IteratorProtocol {
 
   @usableFromInline
   internal var current: UnsafePointer<T>
@@ -30,19 +31,19 @@ public struct NullKeyPathTerminatedArray<T, R>: Sequence, IteratorProtocol {
 
   @export(implementation) @inline(always)
   public init(_ pointer: UnsafePointer<T>, keypath: KeyPath<T, R?>) {
-    current = pointer
-    self.keypath = keypath
+    unsafe current = pointer
+    unsafe self.keypath = keypath
   }
 
   @export(implementation) @inline(always)
   public mutating func next() -> UnsafePointer<T>? {
-    if _slowPath(current.pointee[keyPath: keypath] == nil) {
+    if _slowPath(unsafe current.pointee[keyPath: keypath] == nil) {
       return nil
     }
     defer {
-      current = current.successor()
+      unsafe current = current.successor()
     }
-    return current
+    return unsafe current
   }
 
 }

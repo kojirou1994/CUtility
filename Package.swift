@@ -20,11 +20,17 @@ let package = Package(
     .target(
       name: "SwiftExperimental",
       swiftSettings: [
+        .strictMemorySafety(),
         .enableExperimentalFeature("BuiltinModule"),
         .enableExperimentalFeature("RawLayout"),
       ],
     ),
-    .target(name: "SwiftFix"),
+    .target(
+      name: "SwiftFix",
+      swiftSettings: [
+        .strictMemorySafety(),
+      ]
+    ),
     .target(
       name: "CStringInterop",
       dependencies: ["SwiftFix"],
@@ -37,6 +43,7 @@ let package = Package(
       name: "CUtility",
       dependencies: ["CStringInterop"],
       swiftSettings: [
+        .strictMemorySafety(),
       ],
     ),
     .target(name: "CUtilityDarwin", dependencies: ["CUtility"]),
