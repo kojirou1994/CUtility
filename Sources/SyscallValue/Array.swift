@@ -17,7 +17,7 @@ extension ContiguousArray: SyscallValue {
 
     let count = capacity / MemoryLayout<Element>.stride
 
-    self = try Self.create(unsafeUninitializedCapacity: count) { buffer, initializedCount throws(E) in
+    self = try Self(unsafeUninitializedCapacity: count) { buffer, initializedCount throws(E) in
       initializedCount = try initializer(.init(buffer)) / MemoryLayout<Element>.stride
     }
   }
