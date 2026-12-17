@@ -1,4 +1,4 @@
-public protocol SyscallValue {
+public protocol SyscallValue: ~Copyable {
   /// create SyscallValue
   /// - Parameters:
   ///   - capacity: capacity to pre-allocate buffer
