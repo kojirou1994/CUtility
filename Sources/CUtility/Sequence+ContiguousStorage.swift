@@ -23,6 +23,9 @@ extension Sequence where Element: BitwiseCopyable {
 
     _ = try InlineArray<count, Element> { span throws(E) in
       try _segmentsLoop(span: &span, body)
+      unsafe span.withUnsafeMutableBufferPointer { _, initializedCount in
+        initializedCount = count
+      }
     }
 
   }
