@@ -62,9 +62,11 @@ final class CUtilityTests: XCTestCase {
     let repeatValue = 110
     let noStorage = repeatElement(repeatValue, count: count)
     var usedElements = 0
-    noStorage.withContiguousStorageSegments(capacity: 10) { buffer in
-      usedElements += buffer.count
-      XCTAssertTrue(buffer.allSatisfy { $0 == repeatValue } )
+    noStorage.withContiguousStorageSegments(capacity: 10) { elements in
+      usedElements += elements.count
+      elements.withUnsafeBufferPointer { buffer in
+        XCTAssertTrue(buffer.allSatisfy { $0 == repeatValue } )
+      }
     }
     XCTAssertEqual(count, usedElements)
 
@@ -73,10 +75,18 @@ final class CUtilityTests: XCTestCase {
     let randomData = (1...count).map { _ in Int(bitPattern: rg.next()) }
     XCTAssertEqual(count, randomData.count)
     var copiedElements = [Int]()
-    randomData.withContiguousStorageSegments(capacity: 10) { buffer in
-      copiedElements.append(contentsOf: buffer)
+    randomData.withContiguousStorageSegments(capacity: 10) { elements in
+      elements.withUnsafeBufferPointer { buffer in
+        copiedElements.append(contentsOf: buffer)
+      }
     }
     XCTAssertEqual(randomData, copiedElements)
+
+    if #available(anyAppleOS 26.0, *) {
+//      noStorage.withContiguousStackSegments(InlineArray<500, Int>.self) { elements in
+//        buffer
+//      }
+    }
   }
 
 }

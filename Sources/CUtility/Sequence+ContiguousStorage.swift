@@ -1,29 +1,46 @@
-import SwiftFix
 
 extension Sequence where Element: BitwiseCopyable {
-  /// copy elements to stack
+  /// copy elements to temp contiguous storage
   /// - Parameters:
   ///   - capacity: element capacity
-  ///   - body: maybe called multiple times
+  ///   - body: maybe called multiple times, elements is always non-empty
   @export(implementation)
-  public func withContiguousStorageSegments<E: Error>(capacity: Int, _ body: (_ buffer: UnsafeBufferPointer<Element>) throws(E) -> Void) throws(E) {
+  @inline(always)
+  public func withContiguousStorageSegments<E: Error>(capacity: Int, _ body: (_ elements: Span<Element>) throws(E) -> Void) throws(E) {
     precondition(capacity > 0)
 
-    try withUnsafeTemporaryAllocation(of: Element.self, capacity: capacity) { stackBuffer throws(E) in
-      var iterator = self.makeIterator()
-      var currentOffset = 0
+    try withTemporaryAllocation(of: Element.self, capacity: capacity) { span throws(E) in
+      try _segmentsLoop(span: &span, body)
+    }
+  }
 
-      while let value = iterator.next() {
-        unsafe stackBuffer[currentOffset] = value
-        currentOffset += 1
-        if currentOffset == capacity {
-          unsafe try body(.init(stackBuffer))
-          currentOffset = 0
-        }
+  @available(*, unavailable, message: "too hard to use")
+  @available(anyAppleOS 26.0, *)
+  @export(implementation)
+  @inline(always)
+  public func withContiguousStackSegments<let count: Int, E: Error>(_ type: InlineArray<count, Element>.Type = InlineArray<count, Element>.self, _ body: (_ elements: Span<Element>) throws(E) -> Void) throws(E) {
+    precondition(count > 0)
+
+    _ = try InlineArray<count, Element> { span throws(E) in
+      try _segmentsLoop(span: &span, body)
+    }
+
+  }
+
+  @export(implementation)
+  @inline(always)
+  private func _segmentsLoop<E: Error>(span: inout OutputSpan<Element>,_ body: (_ elements: Span<Element>) throws(E) -> Void) throws(E) {
+    var iterator = self.makeIterator()
+
+    while let value = iterator.next() {
+      span.append(value)
+      if span.isFull {
+        try body(span.span)
+        span.removeAll()
       }
-      if currentOffset > 0 {
-        unsafe try body(.init(rebasing: stackBuffer.prefix(currentOffset)))
-      }
+    }
+    if !span.isEmpty {
+      try body(span.span)
     }
   }
 }
