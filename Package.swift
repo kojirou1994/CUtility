@@ -53,6 +53,7 @@ let package = Package(
       dependencies: [
         "CUtility",
         "CTestCode",
+        "SwiftExperimental",
       ]),
     .target(name: "SyscallValue", dependencies: ["CUtility"]),
     .testTarget(
